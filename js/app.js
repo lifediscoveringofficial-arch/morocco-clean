@@ -33,11 +33,15 @@
     document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
     $("r-desc").placeholder = t("description_ph");
     $("lang").value = lang;
+    $("map").setAttribute("aria-label", t("nav_map"));
+    $("f-cat").setAttribute("aria-label", t("category"));
     $("lang").setAttribute("aria-label", t("lang_switch"));
     fillCatSelect();
     fillCitySelect();
     renderCats();
     renderAll();
+    if (typeof map !== "undefined") map.fire("zoomend");
+    if (rmap) rmap.fire("zoomend");
   }
   $("lang").addEventListener("change", (e) => {
     lang = e.target.value;
@@ -117,12 +121,30 @@
       }
     });
     layer.addTo(map);
-    return { remove: () => { map.removeLayer(layer); if (fallback) map.removeLayer(fallback); } };
+    // Sur le fond satellite, on affiche nos propres noms de villes.
+    let names = null;
+    if (kind === "sat") {
+      names = L.layerGroup();
+      const draw = () => {
+        names.clearLayers();
+        const z = map.getZoom();
+        if (z > 12) return;
+        for (const c of MP.CITIES) {
+          if (z < 7 && !BIG.includes(c[0])) continue;
+          L.tooltip({ permanent: true, direction: "center", className: "satlabel", interactive: false })
+            .setLatLng([c[3], c[4]]).setContent(esc(c[lang === "ar" ? 2 : 1])).addTo(names);
+        }
+      };
+      draw(); names.addTo(map); map.on("zoomend", draw);
+      names.off = () => map.off("zoomend", draw);
+    }
+    return { remove: () => { map.removeLayer(layer); if (fallback) map.removeLayer(fallback); if (names) { names.off(); map.removeLayer(names); } } };
   }
+  const BIG = ["casablanca", "rabat", "marrakech", "fes", "tanger", "agadir", "meknes", "oujda", "kenitra", "tetouan", "laayoune", "dakhla", "nador", "beni-mellal", "eljadida", "errachidia", "ouarzazate", "guelmim", "smara", "safi", "essaouira", "alhoceima"];
 
   const map = L.map("map", { zoomControl: false, preferCanvas: true, worldCopyJump: false, minZoom: 4 }).setView(MA_CENTER, window.innerWidth < 600 ? 5 : 6);
   L.control.zoom({ position: "bottomright" }).addTo(map);
-  let base = addBase(map, "plan");
+  let base = addBase(map, "sat");
   $("layers").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     $("layers").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
@@ -246,7 +268,7 @@
   function ensureMiniMap() {
     if (rmap) { setTimeout(() => rmap.invalidateSize(), 60); return; }
     rmap = L.map("r-map", { zoomControl: true, preferCanvas: true }).setView(MA_CENTER, 5);
-    rbase = addBase(rmap, "plan");
+    rbase = addBase(rmap, "sat");
     rmap.on("click", (e) => setPoint({ lat: e.latlng.lat, lng: e.latlng.lng }, true));
     setTimeout(() => rmap.invalidateSize(), 60);
   }

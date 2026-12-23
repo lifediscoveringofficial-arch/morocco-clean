@@ -168,3 +168,5 @@ legend{font-weight:700;font-size:19px;margin-bottom:8px;padding:0}
 .toast.show{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 [dir=rtl] body,[dir=rtl] button{font-family:Rubik,"Noto Sans Arabic",Tahoma,sans-serif}
+.satlabel{background:none;border:0;box-shadow:none;color:#fff;font-size:12px;font-weight:600;padding:0;text-shadow:0 0 3px #000,0 0 6px #000}
+.satlabel::before{display:none}
