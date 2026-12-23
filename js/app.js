@@ -142,7 +142,9 @@
   }
   const BIG = ["casablanca", "rabat", "marrakech", "fes", "tanger", "agadir", "meknes", "oujda", "kenitra", "tetouan", "laayoune", "dakhla", "nador", "beni-mellal", "eljadida", "errachidia", "ouarzazate", "guelmim", "smara", "safi", "essaouira", "alhoceima"];
 
-  const map = L.map("map", { zoomControl: false, preferCanvas: true, worldCopyJump: false, minZoom: 4 }).setView(MA_CENTER, window.innerWidth < 600 ? 5 : 6);
+  const map = L.map("map", { zoomControl: false, preferCanvas: true, worldCopyJump: false, minZoom: 4 }).setView(MA_CENTER, 5);
+  const MA_BOUNDS = L.latLngBounds(MP.shape.map(([x, y]) => [y, x]));
+  map.fitBounds(MA_BOUNDS, { padding: [10, 10] });
   L.control.zoom({ position: "bottomright" }).addTo(map);
   let base = addBase(map, "sat");
   $("layers").addEventListener("click", (e) => {
