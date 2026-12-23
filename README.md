@@ -6,7 +6,7 @@ Site citoyen pour signaler un endroit à nettoyer ou à réparer au Maroc, et co
 - **Grande carte** : points rouges pour les endroits à régler, verts pour les endroits réglés. Filtres par état et par catégorie, fond plan ou satellite.
 - **Réglé** : n'importe quel citoyen peut reprendre une photo de l'endroit et le marquer réglé. La fiche montre alors la photo avant et après, et le délai.
 - **Classement des villes** : nombre de signalements et pourcentage réglé.
-- **En français et en arabe**, pensé d'abord pour le téléphone.
+- **En français, anglais et arabe**, pensé d'abord pour le téléphone.
 - **Aucun back-office**, aucun compte. Le site se gère seul.
 
 ## Protection contre les abus, sans modérateur
@@ -47,7 +47,7 @@ Dans le dépôt : **Settings** > **Pages** > **Deploy from a branch** > branche 
 index.html            page unique
 css/style.css         styles
 js/config.js          réglages (Supabase)
-js/i18n.js            textes français et arabe, catégories
+js/i18n.js            textes français, anglais et arabe, catégories
 js/cities.js          villes du Maroc et coordonnées
 js/maroc-shape.js     contour du Maroc (fond de secours hors ligne)
 js/photo.js           lecture de la date et de la position, réduction, floutage

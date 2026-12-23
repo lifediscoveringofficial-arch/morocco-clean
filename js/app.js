@@ -6,7 +6,10 @@
 
   // ---------- langue ----------
   let lang = "fr";
-  try { lang = localStorage.getItem("mp_lang") || (navigator.language || "").startsWith("ar") && "ar" || "fr"; } catch (e) { /* ignore */ }
+  const nav = (navigator.language || "").slice(0, 2);
+  try { lang = localStorage.getItem("mp_lang") || (["ar", "en", "fr"].includes(nav) ? nav : "fr"); } catch (e) { lang = ["ar", "en", "fr"].includes(nav) ? nav : "fr"; }
+  if (!MP.I18N[lang]) lang = "fr";
+  const LOC = { fr: "fr-FR", en: "en-GB", ar: "ar-MA" };
   const t = (k, vars) => {
     let s = (MP.I18N[lang] && MP.I18N[lang][k]) || MP.I18N.fr[k] || k;
     if (vars) for (const v in vars) s = s.replace("{" + v + "}", vars[v]);
@@ -18,10 +21,10 @@
   const fmtDate = (iso) => {
     const d = new Date(iso);
     if (isNaN(d)) return "";
-    return d.toLocaleDateString(lang === "ar" ? "ar-MA" : "fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    return d.toLocaleDateString(LOC[lang], { day: "numeric", month: "long", year: "numeric" });
   };
   const days = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 864e5));
-  const nf = (n) => n.toLocaleString(lang === "ar" ? "ar-MA" : "fr-FR");
+  const nf = (n) => n.toLocaleString(LOC[lang]);
 
   function applyLang() {
     document.documentElement.lang = lang;
@@ -29,13 +32,15 @@
     document.title = t("brand");
     document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
     $("r-desc").placeholder = t("description_ph");
+    $("lang").value = lang;
+    $("lang").setAttribute("aria-label", t("lang_switch"));
     fillCatSelect();
     fillCitySelect();
     renderCats();
     renderAll();
   }
-  $("lang").addEventListener("click", () => {
-    lang = lang === "fr" ? "ar" : "fr";
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
     try { localStorage.setItem("mp_lang", lang); } catch (e) { /* ignore */ }
     applyLang();
     if (current) openSheet(current.id);
