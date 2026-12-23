@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maroc Propre</title>
+<meta name="description" content="Signalez un endroit à nettoyer ou à réparer au Maroc, avec photo et position. Suivez quand c'est réglé et comparez les villes.">
+<meta name="theme-color" content="#c1272d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23c1272d'/%3E%3Cpath d='M32 14l5 15h16l-13 9 5 15-13-9-13 9 5-15-13-9h16z' fill='none' stroke='%23006233' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#carte" data-go="carte">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c1272d"/><path d="M32 14l5 15h16l-13 9 5 15-13-9-13 9 5-15-13-9h16z" fill="none" stroke="#0f7a43" stroke-width="3.5" stroke-linejoin="round"/></svg>
+    <span data-t="brand">Maroc Propre</span>
+  </a>
+  <nav class="tabs" aria-label="Navigation">
+    <a href="#carte" data-go="carte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg><span data-t="nav_map">Carte</span></a>
+    <a href="#signaler" data-go="signaler" class="cta"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="nav_report">Signaler</span></a>
+    <a href="#classement" data-go="classement"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span data-t="nav_rank">Classement</span></a>
+    <a href="#apropos" data-go="apropos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9.5v.5"/></svg><span data-t="nav_about">À propos</span></a>
+  </nav>
+  <button class="lang" id="lang" type="button" data-t="lang_switch">العربية</button>
+</header>
+
+<div class="demo" id="demo" hidden><span data-t="demo_banner"></span> <span data-t="sample_note"></span></div>
+
+<main>
+  <!-- Carte -->
+  <section class="view" id="v-carte">
+    <div id="map" class="map" role="application" aria-label="Carte"></div>
+    <div class="overlay">
+      <div class="stats" id="stats"></div>
+      <div class="filters">
+        <div class="seg" id="f-status">
+          <button type="button" data-v="open" class="on" data-t="filter_open">À régler</button>
+          <button type="button" data-v="resolved" data-t="filter_done">Réglés</button>
+          <button type="button" data-v="all" data-t="filter_all">Tous</button>
+        </div>
+        <select id="f-cat" aria-label="Catégorie"></select>
+      </div>
+    </div>
+    <div class="layers seg" id="layers">
+      <button type="button" data-v="plan" class="on" data-t="layer_plan">Plan</button>
+      <button type="button" data-v="sat" data-t="layer_sat">Satellite</button>
+    </div>
+    <p class="maploading" id="maploading" data-t="loading">Chargement…</p>
+  </section>
+
+  <!-- Signaler -->
+  <section class="view page" id="v-signaler" hidden>
+    <form id="rform" class="form" novalidate>
+      <h1 data-t="report_title">Signaler un endroit</h1>
+
+      <fieldset>
+        <legend data-t="step_photo">1. La photo</legend>
+        <div class="pick" id="r-pick">
+          <label class="btn primary big"><input type="file" accept="image/*" capture="environment" id="r-cam" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="take_photo">Prendre une photo</span></label>
+          <label class="btn big"><input type="file" accept="image/*" id="r-file" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span data-t="pick_photo">Choisir dans la galerie</span></label>
+        </div>
+        <div class="editor" id="r-editor" hidden>
+          <div class="canvaswrap" id="r-canvas"></div>
+          <p class="hint" data-t="photo_hint"></p>
+          <div class="row">
+            <button type="button" class="btn small" id="r-undo" disabled data-t="undo_blur">Annuler le flou</button>
+            <button type="button" class="btn small" id="r-change" data-t="change_photo">Changer de photo</button>
+          </div>
+          <p class="meta" id="r-date"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="step_place">2. L'endroit</legend>
+        <p class="hint" id="r-placehint" data-t="place_hint"></p>
+        <div id="r-map" class="minimap"></div>
+        <div class="row">
+          <button type="button" class="btn small" id="r-geo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg><span data-t="my_position">Ma position</span></button>
+          <label class="field inline"><span data-t="city">Ville</span><select id="r-city"></select></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="step_details">3. Les détails</legend>
+        <p class="lbl" data-t="category">Catégorie</p>
+        <div class="chips" id="r-cats"></div>
+        <label class="field"><span data-t="description">Description (facultatif)</span>
+          <textarea id="r-desc" maxlength="280" rows="3"></textarea></label>
+      </fieldset>
+
+      <button type="submit" class="btn primary big wide" id="r-send" data-t="send">Envoyer le signalement</button>
+    </form>
+  </section>
+
+  <!-- Classement -->
+  <section class="view page" id="v-classement" hidden>
+    <div class="rank">
+      <h1 data-t="rank_title">Classement des villes</h1>
+      <p class="sub" data-t="rank_sub"></p>
+      <div class="national" id="national"></div>
+      <div class="seg" id="rank-sort">
+        <button type="button" data-v="count" class="on" data-t="rank_by_count">Par signalements</button>
+        <button type="button" data-v="rate" data-t="rank_by_rate">Par % réglé</button>
+      </div>
+      <p class="hint" id="rank-note"></p>
+      <ol class="ranklist" id="ranklist"></ol>
+    </div>
+  </section>
+
+  <!-- À propos -->
+  <section class="view page" id="v-apropos" hidden>
+    <div class="about">
+      <h1 data-t="about_title">Comment ça marche</h1>
+      <ol class="steps">
+        <li><span class="dot red"></span><p data-t="about_1"></p></li>
+        <li><span class="dot green"></span><p data-t="about_2"></p></li>
+        <li><span class="dot bar"></span><p data-t="about_3"></p></li>
+      </ol>
+      <h2 data-t="about_rules">Règles simples</h2>
+      <ul class="rules">
+        <li data-t="rule_1"></li><li data-t="rule_2"></li><li data-t="rule_3"></li><li data-t="rule_4"></li><li data-t="rule_5"></li>
+      </ul>
+      <p class="credit">Fonds de carte © contributeurs OpenStreetMap · Imagerie © Esri</p>
+    </div>
+  </section>
+</main>
+
+<!-- Fiche d'un signalement -->
+<aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog">
+  <div class="sheet-in">
+    <button type="button" class="x" id="sheet-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="sheet-body"></div>
+  </div>
+</aside>
+
+<!-- Boîte de dialogue -->
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="dlg-in" id="dlg-in"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="lib/exifr/lite.umd.js"></script>
+<script src="js/config.js"></script>
+<script>
+  // Charge la bibliothèque Supabase seulement en mode partagé.
+  if (MP.CONFIG.SUPABASE_URL && MP.CONFIG.SUPABASE_KEY) document.write('<script src="lib/supabase/supabase.js"><\/script>');
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/cities.js"></script>
+<script src="js/maroc-shape.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
