@@ -4,7 +4,7 @@
 // Voir README.md, section « Mettre en ligne ».
 window.MP = window.MP || {};
 MP.CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_KEY: "",
+  SUPABASE_URL: "https://dobrhfrdposmrtggdhdk.supabase.co",
+  SUPABASE_KEY: "", // collez ici la clé publique (anon / publishable) du projet
   BUCKET: "photos"
 };
