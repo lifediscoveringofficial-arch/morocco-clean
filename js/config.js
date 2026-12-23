@@ -5,6 +5,6 @@
 window.MP = window.MP || {};
 MP.CONFIG = {
   SUPABASE_URL: "https://dobrhfrdposmrtggdhdk.supabase.co",
-  SUPABASE_KEY: "", // collez ici la clé publique (anon / publishable) du projet
+  SUPABASE_KEY: "sb_publishable_b4HVqrlpB-2KH8NiLVKTBA_Dco3-cow", // collez ici la clé publique (anon / publishable) du projet
   BUCKET: "photos"
 };
